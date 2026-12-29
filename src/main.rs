@@ -17,10 +17,11 @@ fn main() {
         dest_ip = IP_ADDR_2.to_string();
 
         start_listener(src_ip, dest_ip);
-    } else {
+    } else if role == "sender" {
         let message = std::env::args()
-            .next()
-            .unwrap_or("No message was specified".to_string().to_ascii_lowercase());
+            .skip(2).next()
+            .unwrap_or("No message was specified".to_string());
+        println!("in the sender arm! {message}");
         src_ip = IP_ADDR_2.to_string();
         dest_ip = IP_ADDR_2.to_string();
         send_message(src_ip, dest_ip, message);
