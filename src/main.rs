@@ -23,7 +23,7 @@ fn main() {
             .next()
             .unwrap_or("No message was specified".to_string());
         src_ip = IP_ADDR_2.to_string();
-        dest_ip = IP_ADDR_2.to_string();
+        dest_ip = IP_ADDR_1.to_string();
         send_message(src_ip, dest_ip, message);
     };
 }
