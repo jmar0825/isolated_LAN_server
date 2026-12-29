@@ -1,11 +1,11 @@
 use std::net::UdpSocket;
 
-const IP_ADDR_1: &str = "192.168.42.11:8081";
-const IP_ADDR_2: &str = "192.168.42.10:8080";
+const IP_ADDR_1: &str = "192.168.77.11:8081";
+const IP_ADDR_2: &str = "192.168.77.10:8080";
 
 fn main() {
     let role = std::env::args()
-        .next()
+        .nth(1)
         .expect("Must specify if host is a listener or a sender.")
         .to_ascii_lowercase();
 
