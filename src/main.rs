@@ -1,7 +1,7 @@
 use std::net::UdpSocket;
 
-const IP_ADDR_1: &str = "192.168.42.11";
-const IP_ADDR_2: &str = "192.168.42.10";
+const IP_ADDR_1: &str = "192.168.42.11:8081";
+const IP_ADDR_2: &str = "192.168.42.10:8080";
 
 fn main() {
     let role = std::env::args()
