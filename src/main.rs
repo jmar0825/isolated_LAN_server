@@ -52,7 +52,13 @@ fn send_message(src_ip: String, dest_ip: String, message: String) {
     );
 
     let message_packet = message.as_bytes();
-    socket
-        .send(message_packet)
-        .expect("ERROR: Error occurred while attempting to send message. Please try again");
+    match socket.send(message_packet) {
+        Ok(_) => {
+            println!("Message successfully sent!");
+        }
+        Err(e) => {
+            println!("Error occurred sending message : {e:#?}")
+        }
+    }
+    // .expect("ERROR: Error occurred while attempting to send message. Please try again");
 }
