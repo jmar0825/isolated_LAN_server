@@ -9,8 +9,8 @@ fn main() {
         .expect("Must specify if host is a listener or a sender.")
         .to_ascii_lowercase();
 
-    let mut src_ip: String;
-    let mut dest_ip: String;
+    let src_ip: String;
+    let dest_ip: String;
 
     if role == "listener" {
         src_ip = IP_ADDR_1.to_string();
@@ -19,9 +19,9 @@ fn main() {
         start_listener(src_ip, dest_ip);
     } else if role == "sender" {
         let message = std::env::args()
-            .skip(2).next()
+            .skip(2)
+            .next()
             .unwrap_or("No message was specified".to_string());
-        println!("in the sender arm! {message}");
         src_ip = IP_ADDR_2.to_string();
         dest_ip = IP_ADDR_2.to_string();
         send_message(src_ip, dest_ip, message);
@@ -38,8 +38,11 @@ fn start_listener(src_ip: String, dest_ip: String) {
     let mut buf = [0; 255];
 
     match socket.recv(&mut buf) {
-        Ok(_) => {
-            println!("Message: recieved: {}", String::from_utf8_lossy(&buf));
+        Ok(size) => {
+            println!(
+                "Message: recieved: {}",
+                String::from_utf8_lossy(&buf[..size])
+            );
         }
         Err(_) => {}
     }
