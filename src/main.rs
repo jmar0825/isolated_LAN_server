@@ -17,12 +17,18 @@ fn main() {
         dest_ip = IP_ADDR_2.to_string();
         let socket = UdpSocket::bind(src_ip)
             .expect("ERROR: Error occurred in making connection. Please try again.");
+        socket.connect(dest_ip).expect(
+            "ERROR: Error occurred connecting to other user. Check connection and try again.",
+        );
         let listener_socket = socket.try_clone().expect("ERROR: Error cloning socket");
 
         let handle = thread::spawn(move || {
-            start_listener(dest_ip, listener_socket);
+            start_listener(listener_socket);
         });
         println!("Still here in main thread");
+        socket
+            .send("trying to send a message from main thread too".as_bytes())
+            .unwrap();
         handle.join().unwrap();
     } else if role == "sender" {
         let message = std::env::args().skip(2).collect::<Vec<_>>().join(" ");
@@ -32,11 +38,7 @@ fn main() {
     };
 }
 
-fn start_listener(dest_ip: String, socket: UdpSocket) {
-    socket
-        .connect(dest_ip)
-        .expect("ERROR: Error occurred connecting to other user. Check connection and try again.");
-
+fn start_listener(socket: UdpSocket) {
     let mut buf = [0; 255];
 
     println!("Listener started, about to wait for message");
