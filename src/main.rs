@@ -1,4 +1,4 @@
-use std::{net::UdpSocket, thread};
+use std::{io, net::UdpSocket, thread};
 
 const IP_ADDR_1: &str = "192.168.77.10:8080";
 const IP_ADDR_2: &str = "192.168.77.11:8081";
@@ -31,10 +31,20 @@ fn main() {
             .unwrap();
         handle.join().unwrap();
     } else if role == "sender" {
-        let message = std::env::args().skip(2).collect::<Vec<_>>().join(" ");
         src_ip = IP_ADDR_2.to_string();
         dest_ip = IP_ADDR_1.to_string();
-        send_message(src_ip, dest_ip, message);
+        let socket = UdpSocket::bind(src_ip).unwrap();
+        socket.connect(dest_ip).unwrap();
+        let mut buffer: String = Default::default();
+        loop {
+            io::stdin().read_line(&mut buffer).unwrap();
+            let message = buffer.clone();
+            socket.send(message.as_bytes()).unwrap();
+        }
+        // let message = std::env::args().skip(2).collect::<Vec<_>>().join(" ");
+        // src_ip = IP_ADDR_2.to_string();
+        // dest_ip = IP_ADDR_1.to_string();
+        // send_message(src_ip, dest_ip, message);
     };
 }
 
@@ -42,14 +52,16 @@ fn start_listener(socket: UdpSocket) {
     let mut buf = [0; 255];
 
     println!("Listener started, about to wait for message");
-    match socket.recv(&mut buf) {
-        Ok(size) => {
-            println!(
-                "Message recieved: {}",
-                String::from_utf8_lossy(&buf[..size])
-            );
+    loop {
+        match socket.recv(&mut buf) {
+            Ok(size) => {
+                println!(
+                    "Message recieved: {}",
+                    String::from_utf8_lossy(&buf[..size])
+                );
+            }
+            Err(_) => {}
         }
-        Err(_) => {}
     }
 }
 
