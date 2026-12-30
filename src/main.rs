@@ -1,4 +1,4 @@
-use std::net::UdpSocket;
+use std::{net::UdpSocket, thread};
 
 const IP_ADDR_1: &str = "192.168.77.10:8080";
 const IP_ADDR_2: &str = "192.168.77.11:8081";
@@ -15,28 +15,31 @@ fn main() {
     if role == "listener" {
         src_ip = IP_ADDR_1.to_string();
         dest_ip = IP_ADDR_2.to_string();
+        let socket = UdpSocket::bind(src_ip)
+            .expect("ERROR: Error occurred in making connection. Please try again.");
+        let listener_socket = socket.try_clone().expect("ERROR: Error cloning socket");
 
-        start_listener(src_ip, dest_ip);
+        let handle = thread::spawn(move || {
+            start_listener(dest_ip, listener_socket);
+        });
+        println!("Still here in main thread");
+        handle.join().unwrap();
     } else if role == "sender" {
-        let message = std::env::args()
-            .skip(2)
-            .next()
-            .unwrap_or("No message was specified".to_string());
+        let message = std::env::args().skip(2).collect::<Vec<_>>().join(" ");
         src_ip = IP_ADDR_2.to_string();
         dest_ip = IP_ADDR_1.to_string();
         send_message(src_ip, dest_ip, message);
     };
 }
 
-fn start_listener(src_ip: String, dest_ip: String) {
-    let socket = UdpSocket::bind(src_ip)
-        .expect("ERROR: Error occurred in making connection. Please try again.");
+fn start_listener(dest_ip: String, socket: UdpSocket) {
     socket
         .connect(dest_ip)
         .expect("ERROR: Error occurred connecting to other user. Check connection and try again.");
 
     let mut buf = [0; 255];
 
+    println!("Listener started, about to wait for message");
     match socket.recv(&mut buf) {
         Ok(size) => {
             println!(
@@ -49,7 +52,6 @@ fn start_listener(src_ip: String, dest_ip: String) {
 }
 
 fn send_message(src_ip: String, dest_ip: String, message: String) {
-    println!("{src_ip}");
     let socket = UdpSocket::bind(src_ip)
         .expect("ERROR: Error occurred in making connection. Please try again.");
     socket.connect(dest_ip).expect(
