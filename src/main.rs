@@ -49,6 +49,7 @@ fn start_listener(src_ip: String, dest_ip: String) {
 }
 
 fn send_message(src_ip: String, dest_ip: String, message: String) {
+    println!("{src_ip}");
     let socket = UdpSocket::bind(src_ip)
         .expect("ERROR: Error occurred in making connection. Please try again.");
     socket.connect(dest_ip).expect(
