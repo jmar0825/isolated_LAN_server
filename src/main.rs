@@ -1,7 +1,7 @@
 use std::net::UdpSocket;
 
-const IP_ADDR_1: &str = "192.168.77.11:8081";
-const IP_ADDR_2: &str = "192.168.77.10:8080";
+const IP_ADDR_1: &str = "192.168.77.10:8080";
+const IP_ADDR_2: &str = "192.168.77.11:8081";
 
 fn main() {
     let role = std::env::args()
@@ -40,7 +40,7 @@ fn start_listener(src_ip: String, dest_ip: String) {
     match socket.recv(&mut buf) {
         Ok(size) => {
             println!(
-                "Message: recieved: {}",
+                "Message recieved: {}",
                 String::from_utf8_lossy(&buf[..size])
             );
         }
